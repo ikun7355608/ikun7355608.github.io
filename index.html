@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>别感冒. 的游戏生涯报表 · Steam 2019—2026</title>
-  <meta name="description" content="别感冒.（王富贵）的 Steam 游戏生涯报表：334 款游戏、5,419 小时、60 条真实评测、2026 年度回顾，以及最爱的游戏类型盘点。">
+  <meta name="description" content="别感冒.（王富贵）的 Steam 游戏生涯报表：生涯总览、2026 年度回顾、最爱的游戏类型、时长榜与完整游戏库，以及全部真实评测。">
   <meta name="theme-color" content="#070a12">
   <meta property="og:title" content="别感冒. 的游戏生涯报表 · Steam 2019—2026">
-  <meta property="og:description" content="334 款游戏、5,419 小时、60 条评测，一份用数据写成的游戏人生。">
+  <meta property="og:description" content="一份用数据写成的游戏人生：游戏库、时长榜、年度回顾与全部评测，每周更新。">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://shared.akamai.steamstatic.com" crossorigin>
@@ -43,11 +43,11 @@
         <div class="hero-copy">
           <p class="eyebrow">STEAM CAREER REPORT · 2019 — 2026</p>
           <h1>别感冒. 的<br><span class="grad">游戏生涯报表</span></h1>
-          <p class="hero-lead">从 2019 年 8 月 5 日注册 Steam 算起，7 年多、334 款游戏、5,419 小时。这里记录我玩过什么、最爱什么，以及我为什么给它们好评或差评。</p>
+          <p class="hero-lead" id="heroLead">从 2019 年 8 月 5 日注册 Steam 算起，7 年多、334 款游戏、5,419 小时。这里记录我玩过什么、最爱什么，以及我为什么给它们好评或差评。</p>
           <div class="hero-chips">
-            <span class="chip">Lv.35</span>
-            <span class="chip">王富贵 / 别感冒.</span>
-            <span class="chip chip-live"><i class="dot" aria-hidden="true"></i>当前在玩：四海兄弟：故乡</span>
+            <span class="chip" id="chipLevel">Lv.35</span>
+            <span class="chip" id="chipName">王富贵 / 别感冒.</span>
+            <span class="chip chip-live" id="chipNow"><i class="dot" aria-hidden="true"></i><span>当前在玩：四海兄弟：故乡</span></span>
           </div>
           <div class="hero-stats" id="heroStats" aria-label="生涯核心数据"></div>
         </div>
@@ -56,12 +56,12 @@
           <div class="profile-card">
             <div class="avatar-wrap">
               <img src="assets/img/avatar.jpg" alt="别感冒. 的 Steam 头像" width="112" height="112">
-              <span class="lv" title="Steam 等级">35</span>
+              <span class="lv" id="avatarLevel" title="Steam 等级">35</span>
             </div>
             <div class="profile-info">
-              <h2>别感冒.</h2>
-              <p class="realname">王富贵 · Steam 中国</p>
-              <p class="profile-meta">加入 Steam：2019 年 8 月 5 日</p>
+              <h2 id="profileName">别感冒.</h2>
+              <p class="realname" id="profileRealname">王富贵 · Steam 中国</p>
+              <p class="profile-meta" id="profileJoined">加入 Steam：2019 年 8 月 5 日</p>
               <a class="btn-ghost" href="https://steamcommunity.com/profiles/76561198982710539/" target="_blank" rel="noopener">查看 Steam 主页 ↗</a>
             </div>
           </div>
@@ -79,7 +79,7 @@
           <span class="sec-no" aria-hidden="true">01</span>
           <div>
             <h2>生涯总览</h2>
-            <p>把 7 年账本摊开：时间花在哪、库藏有多深、口味有多挑。</p>
+            <p id="overviewSub">把 7 年账本摊开：时间花在哪、库藏有多深、口味有多挑。</p>
           </div>
         </header>
 
@@ -185,7 +185,7 @@
           <span class="sec-no" aria-hidden="true">04</span>
           <div>
             <h2>时长榜与完整游戏库</h2>
-            <p>生涯累计时长前 12 名，以及全部 334 款游戏的可搜索清单。点击任意游戏可跳转 Steam 商店。</p>
+            <p>生涯累计时长前 12 名，以及全部 <span id="libTotalSpan">334</span> 款游戏的可搜索清单。点击任意游戏可跳转 Steam 商店。</p>
           </div>
         </header>
 
@@ -246,8 +246,8 @@
         <header class="sec-head reveal">
           <span class="sec-no" aria-hidden="true">05</span>
           <div>
-            <h2>60 条评测 · 嘴很挑，但都讲道理</h2>
-            <p>来自 Steam 个人主页「评测」页的全部 60 条评测（2025 年 11 月 — 2026 年 12 月）。好评不吹上天，差评基本都落在具体的手感、引导、存档和适配问题上。</p>
+            <h2 id="reviewsTitle">60 条评测 · 嘴很挑，但都讲道理</h2>
+            <p id="reviewsSub">来自 Steam 个人主页「评测」页的全部 60 条评测。好评不吹上天，差评基本都落在具体的手感、引导、存档和适配问题上。</p>
           </div>
         </header>
 
@@ -290,20 +290,20 @@
           <div class="panel reveal">
             <h3>数据来源</h3>
             <ul class="about-list">
-              <li><strong>Steam Web API</strong>：游戏库与累计时长（GetOwnedGames，含免费游戏）、玩家摘要（GetPlayerSummaries）。抓取于 2026-12-31。</li>
-              <li><strong>Steam 2026 年度回顾</strong>：公开页面（yearinreview/2026），统计截至 2026-12-14；各游戏 2026 时长由月度明细中每个应用的时长加总得到。</li>
+              <li><strong>Steam Web API</strong>：游戏库与累计时长（GetOwnedGames，含免费游戏）、玩家摘要（GetPlayerSummaries）。<span id="aboutFetched">最近更新于 2026-12-31</span>，此后每周一自动刷新。</li>
+              <li><strong>Steam 2026 年度回顾</strong>：公开页面（yearinreview/2026），统计截至 2026-12-14；各游戏 2026 时长由月度明细中每个应用的时长加总得到。年度回顾是 2026 年的固定快照，不随每周刷新变化。</li>
               <li><strong>Steam 商店公开接口</strong>：本地化名称、类型、发行日期、Steam 评价与封面素材（IStoreBrowseService / appdetails）。</li>
-              <li><strong>Steam 个人主页</strong>：等级 35、94 位好友、5,394 项成就、25 张截图，以及「评测」页全部 60 条评测。</li>
+              <li><strong>Steam 个人主页</strong>：<span id="aboutProfile">等级 35、94 位好友、5,394 项成就、25 张截图，以及「评测」页全部 60 条评测。</span></li>
             </ul>
           </div>
           <div class="panel reveal">
             <h3>口径与说明</h3>
             <ul class="about-list">
-              <li><strong>334 还是 315？</strong> 游戏库共 334 款，包含免费游戏、原声/工具等；Steam 主页展示的「315 款」统计口径不同。334 款中有 282 款至少玩过，52 款尚未启动。</li>
+              <li><strong id="aboutLibraryTitle">334 还是 315？</strong> <span id="aboutLibraryBody">游戏库共 334 款，包含免费游戏、原声/工具等；Steam 主页展示的「315 款」统计口径不同。334 款中有 282 款至少玩过，52 款尚未启动。</span></li>
               <li><strong>2026 年的 217 / 221</strong>：年度回顾正文写「217 款游戏 + 4 款试玩版」；月度明细共出现 221 个应用。月度时长加总约 1,815.8 小时。</li>
-              <li><strong>库外游戏</strong>：2026 年列表中有 2 款游戏不在当前游戏库（很可能是家庭共享或限时体验）：《魔法使之夜》《最后生还者 第二部 重制版》，仅统计 2026 年时长。</li>
-              <li><strong>评测口径</strong>：时长为写评测时的游戏时长；日期为 Steam 显示的日期；共 60 条，其中 38 条带有 Steam Deck 标记。</li>
-              <li><strong>隐私</strong>：本页只使用公开资料，不包含任何 API 密钥或登录凭据。数据抓取脚本与原始 JSON 保留在本地。</li>
+              <li><strong>库外游戏</strong>：<span id="aboutOutside">2026 年列表中有 2 款游戏不在当前游戏库（很可能是家庭共享或限时体验）：《魔法使之夜》《最后生还者 第二部 重制版》，仅统计 2026 年时长。</span></li>
+              <li><strong>评测口径</strong>：<span id="aboutReviews">时长为写评测时的游戏时长；日期为 Steam 显示的日期；共 60 条，其中 38 条带有 Steam Deck 标记。</span></li>
+              <li><strong>隐私</strong>：本页只使用公开资料，不包含任何 API 密钥或登录凭据。数据抓取脚本、密钥与原始 JSON 仅保存在本地，不会提交到仓库。</li>
             </ul>
           </div>
         </div>
@@ -327,7 +327,7 @@
         <span class="brand-mark">别</span>
         <div>
           <strong>别感冒. 的游戏生涯报表</strong>
-          <p>数据抓取于 2026-12-31 · 非官方个人页面，与 Valve 无关</p>
+          <p><span id="footerUpdated">数据更新于 2026-12-31</span> · 每周自动更新 · 非官方个人页面，与 Valve 无关</p>
         </div>
       </div>
       <div class="footer-links">

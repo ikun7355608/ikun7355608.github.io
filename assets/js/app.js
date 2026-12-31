@@ -8,6 +8,16 @@
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const yearsSince = (iso) => {
+    const t = Date.parse(String(iso || '') + 'T00:00:00+08:00');
+    if (!isFinite(t)) return 1;
+    return Math.max(1, Math.floor((Date.now() - t) / (365.25 * 24 * 3600 * 1000)));
+  };
+  const cnDate = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[1]} 年 ${Number(m[2])} 月 ${Number(m[3])} 日` : String(iso || '');
+  };
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,45 +40,97 @@
   /* ------------------------------------------------------------------ hero */
   function renderHero() {
     const p = D.profile;
-    const hero = $('.hero');
+    const s = D.summary;
+    const np = D.nowPlaying || { state: 'none' };
+    const yrs = yearsSince(p.joined);
     if (p.heroBg) {
       const bg = $('.hero-bg');
       bg.style.backgroundImage = `url("${p.heroBg}")`;
     }
+
+    setText('heroLead', `从 ${cnDate(p.joined)}注册 Steam 算起，${yrs} 年多、${fmtInt(s.owned)} 款游戏、${fmtInt(Math.round(s.totalHours))} 小时。这里记录我玩过什么、最爱什么，以及我为什么给它们好评或差评。`);
+    setText('chipLevel', `Lv.${p.level}`);
+    setText('chipName', `${p.realname} / ${p.name}`);
+    setText('avatarLevel', String(p.level));
+    setText('profileName', p.name);
+    setText('profileRealname', `${p.realname} · Steam 中国`);
+    setText('profileJoined', `加入 Steam：${cnDate(p.joined)}`);
+    setText('overviewSub', `把 ${yrs} 年账本摊开：时间花在哪、库藏有多深、口味有多挑。`);
+
+    const chipNow = $('#chipNow');
+    if (chipNow) {
+      const prefix = np.state === 'in-game' ? '当前在玩' : np.state === 'recent' ? '最近在玩' : '';
+      if (prefix && np.nameZh) {
+        chipNow.style.display = '';
+        chipNow.innerHTML = `<i class="dot" aria-hidden="true"></i><span>${prefix}：${esc(np.nameZh)}</span>`;
+      } else {
+        chipNow.style.display = 'none';
+      }
+    }
+
     const heroStats = [
-      { v: D.summary.totalHours, dec: 1, suffix: '<small>h</small>', label: '小时 Steam 生涯', color: 'var(--gold)' },
-      { v: D.summary.owned, dec: 0, suffix: '', label: '款游戏在库', color: 'var(--cyan)' },
-      { v: D.summary.reviews, dec: 0, suffix: '', label: '条真实评测', color: 'var(--green)' },
-      { v: D.summary.achievements, dec: 0, suffix: '', label: '项成就解锁', color: 'var(--violet)' },
+      { v: s.totalHours, dec: 1, suffix: '<small>h</small>', label: '小时 Steam 生涯', color: 'var(--gold)' },
+      { v: s.owned, dec: 0, suffix: '', label: '款游戏在库', color: 'var(--cyan)' },
+      { v: s.reviews, dec: 0, suffix: '', label: '条真实评测', color: 'var(--green)' },
+      { v: s.achievements, dec: 0, suffix: '', label: '项成就解锁', color: 'var(--violet)' },
     ];
-    $('#heroStats').innerHTML = heroStats.map((s) => `
-      <div class="hstat" style="--accent:${s.color}">
-        <strong class="hnum" data-count="${s.v}" data-dec="${s.dec}" data-suffix="${esc(s.suffix)}">0</strong>
-        <span>${s.label}</span>
+    $('#heroStats').innerHTML = heroStats.map((h) => `
+      <div class="hstat" style="--accent:${h.color}">
+        <strong class="hnum" data-count="${h.v}" data-dec="${h.dec}" data-suffix="${esc(h.suffix)}">0</strong>
+        <span>${h.label}</span>
       </div>`).join('');
 
-    const nowG = D.allGames.find((g) => g.id === p.currentGameId) || {};
-    $('#nowPlaying').innerHTML = `
-      <div class="np-bg cover">${coverImg(nowG.cover, '', '')}</div>
-      <div class="np-in">
-        <span class="np-tag"><i></i>当前在玩</span>
-        <h3>四海兄弟：故乡</h3>
-        <p>${esc(p.currentGame)} · 游戏库累计 ${fmt(p.currentGameHours, 1)} 小时</p>
-      </div>`;
+    const el = $('#nowPlaying');
+    if (np.state === 'none' || !np.nameZh) {
+      el.style.display = 'none';
+      el.innerHTML = '';
+    } else {
+      el.style.display = '';
+      const inGame = np.state === 'in-game';
+      const line = inGame
+        ? `${np.nameEn && np.nameEn !== np.nameZh ? esc(np.nameEn) + ' · ' : ''}游戏库累计 ${fmt(np.hours, 1)} 小时`
+        : `最近两周 ${fmt(np.twoWeeks || 0, 1)} 小时 · 游戏库累计 ${fmt(np.hours, 1)} 小时`;
+      el.innerHTML = `
+        <div class="np-bg cover">${coverImg(np.cover || (D.allGames.find((g) => g.id === np.id) || {}).cover, '', '')}</div>
+        <div class="np-in">
+          <span class="np-tag"><i></i>${inGame ? '当前在玩' : '最近在玩'}</span>
+          <h3>${esc(np.nameZh)}</h3>
+          <p>${line}</p>
+        </div>`;
+    }
 
     $('#profileMini').innerHTML = `
-      <div class="pmini"><strong>78.8<small>h</small></strong><span>最近两周游戏时间</span></div>
-      <div class="pmini"><strong>${D.summary.friends}</strong><span>位 Steam 好友</span></div>
-      <div class="pmini"><strong>${D.summary.screenshots}</strong><span>张公开截图</span></div>`;
+      <div class="pmini"><strong>${fmt(s.recentHours != null ? s.recentHours : 0, 1)}<small>h</small></strong><span>最近两周游戏时间</span></div>
+      <div class="pmini"><strong>${fmtInt(s.friends)}</strong><span>位 Steam 好友</span></div>
+      <div class="pmini"><strong>${fmtInt(s.screenshots)}</strong><span>张公开截图</span></div>`;
+  }
+
+  function initStaticText() {
+    const p = D.profile, s = D.summary, r = D.reviewStats;
+    setText('libTotalSpan', fmtInt(s.owned));
+    setText('reviewsTitle', `${r.total} 条评测 · 嘴很挑，但都讲道理`);
+    setText('reviewsSub', `来自 Steam 个人主页「评测」页的全部 ${r.total} 条评测。好评不吹上天，差评基本都落在具体的手感、引导、存档和适配问题上。`);
+    setText('aboutFetched', `最近更新于 ${D.meta.generatedAt}`);
+    setText('aboutProfile', `等级 ${p.level}、${fmtInt(s.friends)} 位好友、${fmtInt(s.achievements)} 项成就、${fmtInt(s.screenshots)} 张截图，以及「评测」页全部 ${r.total} 条评测。`);
+    setText('aboutLibraryTitle', `${fmtInt(s.owned)} 还是 ${fmtInt(s.libraryDisplayed)}？`);
+    setText('aboutLibraryBody', `游戏库共 ${fmtInt(s.owned)} 款，包含免费游戏、原声/工具等；Steam 主页展示的「${fmtInt(s.libraryDisplayed)} 款」统计口径不同。${fmtInt(s.owned)} 款中有 ${fmtInt(s.played)} 款至少玩过，${fmtInt(s.unplayed)} 款尚未启动。`);
+    const ownedIds = new Set(D.allGames.map((g) => g.id));
+    const outside2026 = (D.top2026All || []).filter((g) => !ownedIds.has(g.id));
+    setText('aboutOutside', outside2026.length
+      ? `2026 年列表中有 ${outside2026.length} 款游戏不在当前游戏库（很可能是家庭共享或限时体验）：${outside2026.map((g) => `《${g.name}》`).join('')}，仅统计 2026 年时长。`
+      : '2026 年列表中的游戏全部在当前游戏库中。');
+    setText('aboutReviews', `时长为写评测时的游戏时长；日期为 Steam 显示的日期；共 ${r.total} 条（${r.up} 条推荐、${r.down} 条不推荐），其中 ${r.deckCount} 条带有 Steam Deck 标记。`);
+    setText('footerUpdated', `数据更新于 ${D.meta.generatedAt}`);
   }
 
   /* -------------------------------------------------------------- overview */
   function renderOverview() {
     const s = D.summary;
+    const top1 = D.topGames[0] || { name: '—', hours: 0 };
     const cards = [
       { icon: '⏳', val: fmt(s.totalHours, 1), unit: 'h', label: '生涯总时长', sub: `相当于连续游玩 ${s.daysEquivalent} 天`, tone: 'var(--gold)', solid: '#ffb53c' },
       { icon: '🎮', val: fmtInt(s.owned), unit: '款', label: '游戏库', sub: `${s.played} 款玩过 · ${s.unplayed} 款尚未启动（${s.playedPct}%）`, tone: 'var(--cyan)', solid: '#4cc9f0' },
-      { icon: '🎯', val: fmt(s.top1Share, 1), unit: '%', label: '本命占比', sub: `CS2 一款 3,260.5 小时；前 5 款占 ${s.top5Share}%`, tone: 'var(--pink)', solid: '#f72585' },
+      { icon: '🎯', val: fmt(s.top1Share, 1), unit: '%', label: '本命占比', sub: `${esc(top1.name)} 一款 ${fmt(top1.hours, 1)} 小时；前 5 款占 ${s.top5Share}%`, tone: 'var(--pink)', solid: '#f72585' },
       { icon: '📊', val: fmt(s.avgPerPlayed, 1), unit: 'h', label: '已玩游戏场均时长', sub: `中位数仅 ${s.medianHours} 小时，时长高度向头部集中`, tone: 'var(--green)', solid: '#4ade80' },
       { icon: '💬', val: fmtInt(s.reviews), unit: '条', label: '公开评测', sub: `${s.reviewUp} 条推荐 · ${s.reviewDown} 条不推荐，推荐率 ${D.reviewStats.upPct}%`, tone: 'var(--violet)', solid: '#9d7bff' },
       { icon: '🏆', val: fmtInt(s.achievements), unit: '项', label: '解锁成就', sub: `2026 年新增 2,479 项，其中 ${D.yir.rareAchievements} 项稀有成就`, tone: 'var(--gold)', solid: '#ffb53c' },
@@ -83,9 +145,10 @@
         <span class="stat-sub">${c.sub}</span>
       </div>`).join('');
 
+    const y = D.yir;
     $('#overviewInsight').innerHTML = `
       <span class="insight-tag">一句话洞察</span>
-      <p>生涯时长高度集中：<strong>CS2 一款就占了 60.2%</strong>，前 5 款游戏合计 65.2%；但 2026 年依然碰了 <strong>217 款游戏</strong>，其中 <strong>181 款是第一次玩</strong>——长期主义与尝鲜并不冲突。</p>`;
+      <p>生涯时长高度集中：<strong>${esc(top1.name)} 一款就占了 ${s.top1Share}%</strong>，前 5 款游戏合计 ${s.top5Share}%；但 2026 年依然碰了 <strong>${y.gamesPlayed} 款游戏</strong>，其中 <strong>${y.newGames} 款是第一次玩</strong>——长期主义与尝鲜并不冲突。</p>`;
 
     // genre bars (top 8)
     const colors = ['#ffb53c', '#4cc9f0', '#9d7bff', '#f72585', '#4ade80', '#ff8a3c', '#38bdf8', '#fb7185'];
@@ -291,9 +354,13 @@
 
   function renderLibFilters() {
     const activeFn = (LIB_FILTERS.find((x) => x.key === libState.filter) || LIB_FILTERS[0]).fn;
+    const outside = D.summary.reviewOutside || [];
+    const revTitle = outside.length
+      ? ` title="当前游戏库中评测过的游戏（另有 ${outside.length} 条评测不在当前库中：${outside.map((x) => x.name).join('、')}）"`
+      : ' title="当前游戏库中评测过的游戏"';
     $('#libFilters').innerHTML = LIB_FILTERS.map((f) => {
       const n = D.allGames.filter(f.fn).length;
-      const title = f.key === 'reviewed' ? ' title="当前游戏库中评测过的游戏（另有 1 条评测《MIO: Memories in Orbit》不在当前库中）"' : '';
+      const title = f.key === 'reviewed' ? revTitle : '';
       return `<button type="button" class="pill${f.key === libState.filter ? ' active' : ''}" data-filter="${f.key}" role="tab" aria-selected="${f.key === libState.filter}"${title}>${f.label}<em>${n}</em></button>`;
     }).join('');
   }
@@ -534,6 +601,7 @@
   }, true);
 
   function init() {
+    initStaticText();
     renderHero();
     renderOverview();
     renderYir();
