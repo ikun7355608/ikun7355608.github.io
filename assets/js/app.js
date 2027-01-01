@@ -115,9 +115,12 @@
     setText('aboutLibraryTitle', `${fmtInt(s.owned)} 还是 ${fmtInt(s.libraryDisplayed)}？`);
     setText('aboutLibraryBody', `游戏库共 ${fmtInt(s.owned)} 款，包含免费游戏、原声/工具等；Steam 主页展示的「${fmtInt(s.libraryDisplayed)} 款」统计口径不同。${fmtInt(s.owned)} 款中有 ${fmtInt(s.played)} 款至少玩过，${fmtInt(s.unplayed)} 款尚未启动。`);
     const ownedIds = new Set(D.allGames.map((g) => g.id));
-    const outside2026 = (D.top2026All || []).filter((g) => !ownedIds.has(g.id));
-    setText('aboutOutside', outside2026.length
-      ? `2026 年列表中有 ${outside2026.length} 款游戏不在当前游戏库（很可能是家庭共享或限时体验）：${outside2026.map((g) => `《${g.name}》`).join('')}，仅统计 2026 年时长。`
+    const all2026 = D.top2026All || [];
+    const top10 = all2026.slice(0, 10);
+    const topOut = top10.filter((g) => !ownedIds.has(g.id));
+    const allOut = all2026.filter((g) => !ownedIds.has(g.id));
+    setText('aboutOutside', allOut.length
+      ? `2026 年度时长前 10 中有 ${topOut.length} 款不在当前游戏库（很可能是家庭共享或限时体验）：${topOut.map((g) => `《${g.name}》`).join('')}；全年 ${all2026.length} 个应用里共有 ${allOut.length} 款不在库中，均只统计 2026 年时长。`
       : '2026 年列表中的游戏全部在当前游戏库中。');
     setText('aboutReviews', `时长为写评测时的游戏时长；日期为 Steam 显示的日期；共 ${r.total} 条（${r.up} 条推荐、${r.down} 条不推荐），其中 ${r.deckCount} 条带有 Steam Deck 标记。`);
     setText('footerUpdated', `数据更新于 ${D.meta.generatedAt}`);
